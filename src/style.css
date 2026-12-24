@@ -1,0 +1,126 @@
+:root {
+  --bg: #0b1020;
+  --panel: rgba(13, 19, 38, 0.9);
+  --line: rgba(255, 255, 255, 0.1);
+  --text: #e8ecf8;
+  --muted: #8b94ad;
+  --amber: #ffb020;
+  --green: #3ddc97;
+  --blue: #7aa2ff;
+}
+* { box-sizing: border-box; }
+html, body {
+  height: 100%;
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font: 15px/1.45 system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+}
+small { color: var(--muted); font-size: 0.78em; }
+:focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+#map { position: fixed; inset: 0; background: var(--bg); }
+.leaflet-bar a, .leaflet-bar a:hover { background: var(--panel); color: var(--text); border-color: var(--line); }
+.leaflet-control-attribution { background: rgba(11, 16, 32, 0.75) !important; color: var(--muted) !important; }
+.leaflet-control-attribution a { color: var(--blue) !important; }
+.traffic-canvas { position: absolute; left: 0; top: 0; transition: opacity 0.2s; }
+
+#brand {
+  position: fixed; top: 12px; left: 14px; z-index: 800;
+  font-weight: 700; letter-spacing: 0.02em;
+  background: var(--panel); border: 1px solid var(--line); border-radius: 999px;
+  padding: 6px 14px; backdrop-filter: blur(10px);
+}
+#brand span { color: var(--amber); }
+
+#demo {
+  position: fixed; top: 52px; left: 14px; z-index: 800;
+  display: flex; align-items: center; gap: 6px;
+  background: var(--panel); border: 1px dashed var(--amber); border-radius: 999px;
+  padding: 4px 6px 4px 12px; font-size: 0.8rem; backdrop-filter: blur(10px);
+}
+#demo[hidden] { display: none; }
+#demo .badge { color: var(--amber); font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; font-size: 0.7rem; }
+#demo button, #controls button {
+  font: inherit; color: var(--text); cursor: pointer;
+  background: transparent; border: 1px solid var(--line); border-radius: 999px; padding: 3px 10px;
+}
+#demo button[aria-pressed='true'], #controls button[aria-pressed='true'] { background: rgba(255, 176, 32, 0.18); border-color: var(--amber); }
+
+#controls { position: fixed; top: 82px; right: 10px; z-index: 800; }
+#controls button { background: var(--panel); font-size: 0.8rem; padding: 6px 12px; backdrop-filter: blur(10px); }
+
+#card {
+  position: fixed; z-index: 800; left: 12px; right: 12px; bottom: 30px;
+  max-height: 62vh; overflow: auto;
+  background: var(--panel); backdrop-filter: blur(14px);
+  border: 1px solid var(--line); border-radius: 18px; padding: 16px 18px;
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.45);
+}
+@media (min-width: 720px) { #card { left: 16px; right: auto; width: 370px; bottom: 36px; } }
+#card h1 { margin: 2px 0 4px; font-size: 1.35rem; line-height: 1.2; }
+#card .sub { margin: 0 0 12px; color: var(--muted); }
+#card .cities, #card .muted, #card .foot { color: var(--muted); font-size: 0.85rem; }
+#card .foot { margin: 12px 0 0; }
+.eyebrow { display: flex; align-items: center; gap: 8px; font-size: 0.7rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
+.dot { width: 8px; height: 8px; border-radius: 50%; background: var(--muted); }
+.dot.live { background: var(--green); box-shadow: 0 0 0 0 rgba(61, 220, 151, 0.7); animation: blink 1.8s infinite; }
+.dot.rest { background: var(--blue); }
+.dot.warn { background: var(--amber); }
+@keyframes blink { 70% { box-shadow: 0 0 0 8px rgba(61, 220, 151, 0); } 100% { box-shadow: 0 0 0 0 rgba(61, 220, 151, 0); } }
+
+.route { display: flex; align-items: center; gap: 12px; margin-top: 4px; font-size: 1.15rem; }
+.track { flex: 1; height: 4px; border-radius: 2px; background: var(--line); overflow: hidden; }
+.track i { display: block; height: 100%; width: 0; background: var(--amber); transition: width 0.9s linear; }
+.cities { margin: 4px 0 12px; }
+
+.kv { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 14px; margin: 0 0 12px; }
+.kv.grid { margin-top: 4px; }
+.kv div { min-width: 0; }
+.kv dt { color: var(--muted); font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.06em; }
+.kv dd { margin: 0; font-weight: 600; }
+
+button.more, .flights button {
+  font: inherit; color: var(--text); cursor: pointer; width: 100%;
+  background: rgba(255, 255, 255, 0.06); border: 1px solid var(--line); border-radius: 12px; padding: 9px 12px;
+}
+button.more:hover, .flights button:hover { background: rgba(255, 255, 255, 0.1); }
+.details { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line); }
+.details[hidden] { display: none; }
+
+.flights { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.flights button { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; text-align: left; }
+.flights .m { color: var(--muted); font-size: 0.8rem; }
+.flights li.open > button { border-color: var(--amber); }
+.flights .detail { margin: 10px 4px 4px; }
+
+.apt-label.leaflet-tooltip { background: var(--panel); color: var(--text); border: 1px solid var(--line); box-shadow: none; font-weight: 700; }
+.apt-label.leaflet-tooltip::before { display: none; }
+
+.hk-icon { background: none; border: 0; }
+.hk-icon .hk-plane {
+  position: absolute; left: 8px; top: 8px; width: 28px; height: 28px; fill: var(--amber); cursor: pointer;
+  filter: drop-shadow(0 0 6px rgba(255, 176, 32, 0.9));
+}
+.hk-icon .hk-pulse {
+  position: absolute; left: 4px; top: 4px; width: 36px; height: 36px; border-radius: 50%;
+  border: 2px solid var(--amber); animation: pulse 2s ease-out infinite; pointer-events: none;
+}
+@keyframes pulse { 0% { transform: scale(0.6); opacity: 0.9; } 100% { transform: scale(1.9); opacity: 0; } }
+.rest-icon { background: none; border: 0; font-size: 26px; line-height: 36px; text-align: center; }
+
+#loader {
+  position: fixed; inset: 0; z-index: 2000;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  background: radial-gradient(circle at 50% 40%, #131c3a, var(--bg) 70%);
+  transition: opacity 0.7s ease;
+}
+#loader.hide { opacity: 0; pointer-events: none; }
+#globe { width: 100%; height: min(70vh, 540px); }
+#loader p { margin: 0; color: var(--muted); letter-spacing: 0.08em; }
+
+@media (prefers-reduced-motion: reduce) {
+  .dot.live, .hk-icon .hk-pulse { animation: none; }
+  .track i, #loader, .traffic-canvas { transition: none; }
+}

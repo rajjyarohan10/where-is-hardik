@@ -1,0 +1,9 @@
+{
+  "updated": "2026-12-24",
+  "note": "Hand-entered from Hardik's oneworld virtual profile. Exact dates arrive once the data connection is set up.",
+  "flights": [
+    { "callsign": "QTR556", "aircraftType": "Airbus A350-1041", "registration": "A7-ANG", "dep": "OTHH", "arr": "VABB", "when": "about 3 days ago", "duration": "2h 53m" },
+    { "callsign": "QTR6",   "aircraftType": "Airbus A350-1041", "registration": "A7-ANH", "dep": "EGLL", "arr": "OTHH", "when": "about 13 days ago", "duration": "5h 57m" },
+    { "callsign": "QTR777", "aircraftType": "Airbus A350-1041", "registration": "A7-ANG", "dep": "OTHH", "arr": "KMIA", "when": "about 1 month ago", "duration": "15h 31m" }
+  ]
+}

@@ -15,7 +15,6 @@ export class TrafficLayer {
   private all: Plane[] = [];
   private shown: Plane[] = [];
   private raf = 0;
-  private on = true;
   private w = 0;
   private h = 0;
   private dpr = 1;
@@ -31,7 +30,7 @@ export class TrafficLayer {
     this.canvas.className = 'traffic-canvas';
     map.on('move resize zoomend', () => this.schedule());
     map.on('zoomstart', () => (this.canvas.style.opacity = '0'));
-    map.on('zoomend', () => (this.canvas.style.opacity = this.on ? '1' : '0'));
+    map.on('zoomend', () => (this.canvas.style.opacity = '1'));
     map.on('moveend', () => {
       this.select();
       this.schedule();
@@ -42,15 +41,6 @@ export class TrafficLayer {
     this.all = planes;
     this.select();
     this.schedule();
-  }
-
-  setEnabled(on: boolean): void {
-    this.on = on;
-    this.canvas.style.opacity = on ? '1' : '0';
-  }
-
-  get count(): number {
-    return this.shown.length;
   }
 
   private select(): void {

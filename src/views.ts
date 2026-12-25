@@ -1,4 +1,6 @@
 import { cityOf, codeOf, getAirport } from './airports';
+import { photoFor } from './aircraft';
+import { CONFIG } from './config';
 import { distanceNm } from './geo';
 import { esc, timeHtml } from './time';
 import type { FlightsFile, LiveFlight } from './types';
@@ -26,12 +28,31 @@ export function liveValues(f: LiveFlight): Record<string, string> {
   };
 }
 
+const BASE = import.meta.env.BASE_URL;
+
+function captainHtml(): string {
+  const label = "Captain Hardik's oneworld virtual profile";
+  return `<a class="captain" href="${CONFIG.profileUrl}" title="${esc(label)}">
+      <img src="${BASE}captain.jpg" alt="${esc(label)}" width="56" height="56" /></a>`;
+}
+
+function photoHtml(callsign: string, aircraftType: string): string {
+  const p = photoFor(callsign, aircraftType);
+  if (!p) return '';
+  return `<figure class="photo">
+      <img src="${BASE}aircraft/${p.file}" alt="Qatar Airways ${esc(p.label)}" loading="lazy" />
+      <figcaption>Photo: <a href="${esc(p.source)}" target="_blank" rel="noopener">${esc(p.by)}, ${esc(p.license)}</a></figcaption>
+    </figure>`;
+}
+
 export function liveCardHtml(f: LiveFlight): string {
   const reg = f.registration ? `<div><dt>Registration</dt><dd>${esc(f.registration)}</dd></div>` : '';
   return `
-    <div class="eyebrow"><span class="dot live"></span>Live now</div>
-    <h1>Hardik is flying <span aria-hidden="true">✈️</span></h1>
-    <p class="sub">${esc(f.callsign)} · ${esc(f.aircraftType)}</p>
+    <div class="head"><div>
+      <div class="eyebrow"><span class="dot live"></span>Live now</div>
+      <h1>Hardik is flying <span aria-hidden="true">✈️</span></h1>
+      <p class="sub">${esc(f.callsign)} · ${esc(f.aircraftType)}</p>
+    </div>${captainHtml()}</div>
     <div class="route">
       <b>${esc(codeOf(f.dep))}</b>
       <span class="track"><i data-bind="bar"></i></span>
@@ -44,6 +65,7 @@ export function liveCardHtml(f: LiveFlight): string {
     </dl>
     <button class="more" type="button" data-action="toggle" aria-expanded="false">Flight details</button>
     <div class="details" hidden>
+      ${photoHtml(f.callsign, f.aircraftType)}
       <dl class="kv grid">
         <div><dt>Altitude</dt><dd data-bind="alt"></dd></div>
         <div><dt>Ground speed</dt><dd data-bind="gs"></dd></div>
@@ -77,14 +99,14 @@ export function restingCardHtml(data: FlightsFile | null, selected: number | nul
       const b = getAirport(fl.arr);
       const dist = a && b ? `${Math.round(distanceNm([a.lat, a.lon], [b.lat, b.lon])).toLocaleString('en-US')} nm` : '—';
       const detail = open
-        ? `<dl class="kv grid detail">
+        ? `<div class="detail">${photoHtml(fl.callsign, fl.aircraftType)}<dl class="kv grid">
             <div><dt>From</dt><dd>${esc(a ? `${a.city} (${a.iata})` : fl.dep)}</dd></div>
             <div><dt>To</dt><dd>${esc(b ? `${b.city} (${b.iata})` : fl.arr)}</dd></div>
             <div><dt>Flight time</dt><dd>${esc(fl.duration)}</dd></div>
             <div><dt>Distance</dt><dd>${dist}</dd></div>
             <div><dt>Aircraft</dt><dd>${esc(fl.aircraftType)}</dd></div>
             <div><dt>Registration</dt><dd>${esc(fl.registration ?? '—')}</dd></div>
-          </dl>`
+          </dl></div>`
         : '';
       return `<li class="${open ? 'open' : ''}">
         <button type="button" data-action="pick" data-i="${i}" aria-expanded="${open}">
@@ -96,9 +118,11 @@ export function restingCardHtml(data: FlightsFile | null, selected: number | nul
   }
   const note = data?.note ? ` ${esc(data.note)}` : '';
   return `
-    <div class="eyebrow"><span class="dot rest"></span>Offline</div>
-    <h1>Hardik is resting <span aria-hidden="true">😴</span></h1>
-    <p class="sub">Not flying right now. Recent flights:</p>
+    <div class="head"><div>
+      <div class="eyebrow"><span class="dot rest"></span>Offline</div>
+      <h1>Hardik is resting <span aria-hidden="true">😴</span></h1>
+      <p class="sub">Not flying right now. Recent flights:</p>
+    </div>${captainHtml()}</div>
     ${list}
     <p class="foot">Last updated ${updatedText(data?.updated ?? null)}.${note}</p>`;
 }

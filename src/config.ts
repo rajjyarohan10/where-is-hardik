@@ -1,4 +1,6 @@
 export const CONFIG = {
+  /** Hardik's oneworld virtual profile, opened by his photo. */
+  profileUrl: 'https://oneworldvirtual.org/pilots/01efyh0dm8rtq6wjt3y88hgx3m',
   /**
    * URL of the relay Worker (see worker/). Set VITE_RELAY_URL in .env.production.
    * Empty means demo mode with a pretend flight.

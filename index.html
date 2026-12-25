@@ -14,16 +14,19 @@
   <body>
     <div id="map" role="application" aria-label="Map of live flights"></div>
 
-    <header id="brand"><span aria-hidden="true">✈</span> where-is-hardik</header>
+    <div id="topleft">
+      <header id="brand"><span aria-hidden="true">✈</span> where-is-hardik</header>
 
-    <div id="demo" hidden>
-      <span class="badge">Demo data</span>
-      <button type="button" data-demo="flying" aria-pressed="true">Flying</button>
-      <button type="button" data-demo="resting" aria-pressed="false">Resting</button>
-    </div>
+      <div id="demo" hidden>
+        <span class="badge">Demo data</span>
+        <button type="button" data-demo="flying" aria-pressed="true">Flying</button>
+        <button type="button" data-demo="resting" aria-pressed="false">Resting</button>
+      </div>
 
-    <div id="controls">
-      <button id="traffic-toggle" type="button" aria-pressed="true">Other planes</button>
+      <div id="airline" role="img" aria-label="Qatar Airways">
+        <span class="ring" aria-hidden="true"></span>
+        <span class="disc" aria-hidden="true"><img src="./qatar-oryx.png" alt="" /></span>
+      </div>
     </div>
 
     <section id="card" aria-label="Hardik's status"></section>

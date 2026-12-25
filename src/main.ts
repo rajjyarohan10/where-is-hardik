@@ -174,7 +174,7 @@ function showPast(i: number | null): void {
 function fit(bounds: L.LatLngBounds, maxZoom: number, animate = true): void {
   const opts: L.FitBoundsOptions = isDesktop()
     ? { paddingTopLeft: [410, 70], paddingBottomRight: [60, 60], maxZoom }
-    : { paddingTopLeft: [30, 90], paddingBottomRight: [30, Math.min(window.innerHeight * 0.55, 380)], maxZoom };
+    : { paddingTopLeft: [105, 90], paddingBottomRight: [30, Math.min(window.innerHeight * 0.55, 380)], maxZoom };
   if (animate) map.flyToBounds(bounds, { ...opts, duration: 1.4 });
   else map.fitBounds(bounds, { ...opts, animate: false });
 }
@@ -233,28 +233,14 @@ function tick(): void {
 }
 
 // ---------- traffic ----------
-const trafficBtn = $('traffic-toggle');
-let trafficOn = true;
-let trafficOk = true;
-function paintTrafficBtn(): void {
-  trafficBtn.setAttribute('aria-pressed', String(trafficOn));
-  trafficBtn.textContent = !trafficOk ? 'Other planes: unavailable' : `Other planes${trafficOn ? ` · ${traffic.count}` : ''}`;
-}
 async function pollTraffic(): Promise<void> {
   if (document.hidden) return;
   try {
     traffic.setPlanes(await fetchPlanes(AbortSignal.timeout(15_000)));
-    trafficOk = true;
   } catch {
-    trafficOk = false;
+    // only scenery: keep the last planes and try again next time
   }
-  paintTrafficBtn();
 }
-trafficBtn.addEventListener('click', () => {
-  trafficOn = !trafficOn;
-  traffic.setEnabled(trafficOn);
-  paintTrafficBtn();
-});
 document.addEventListener('visibilitychange', () => {
   void pollTraffic();
   void pollRelay();
@@ -351,7 +337,6 @@ async function boot(): Promise<void> {
   await Promise.race([Promise.all([sleep(CONFIG.loaderMinMs), data]), sleep(CONFIG.loaderMaxMs)]);
 
   tick();
-  paintTrafficBtn();
   loader.classList.add('hide');
   revealed = true;
   viewForCurrent(true);

@@ -74,4 +74,6 @@ Publish `dist/` with whichever method you prefer (Pages "GitHub Actions" source,
 - Map tiles: Esri World Dark Gray. Keep the attribution. If you ever get heavy traffic, switch provider in `src/config.ts`.
 - Other traffic: VATSIM public data feed.
 - Land dots on the loading globe: Natural Earth (public domain).
+- Aircraft photos: Wikimedia Commons, credited under each photo (list in `src/aircraft.ts`).
+- Qatar Airways logo: a trademark of Qatar Airways, used here by a fan. This site is not affiliated with the airline.
 - Plane icon: Material Design icons (Apache 2.0).

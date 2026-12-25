@@ -23,6 +23,15 @@ export function timeHtml(d: Date, withDay = false): string {
   return `${day}${timeFmt.format(d)} <small>${zone} · ${utc}</small>`;
 }
 
+/** "Dec 21 (3 days ago)" for a past moment, date in Eastern. */
+export function whenText(ms: number, now = Date.now()): string {
+  const diff = Math.max(0, now - ms);
+  const hours = Math.floor(diff / 3_600_000);
+  const days = Math.floor(hours / 24);
+  const rel = hours < 1 ? 'under an hour ago' : days < 1 ? `${hours}h ago` : days === 1 ? '1 day ago' : `${days} days ago`;
+  return `${dayFmt.format(new Date(ms))} (${rel})`;
+}
+
 export function durationText(ms: number): string {
   const mins = Math.max(0, Math.round(ms / 60_000));
   return `${Math.floor(mins / 60)}h ${String(mins % 60).padStart(2, '0')}m`;

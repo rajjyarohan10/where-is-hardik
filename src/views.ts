@@ -4,6 +4,7 @@ import { esc, timeHtml } from './time';
 import type { FlightsFile, LiveFlight } from './types';
 
 export function phaseOf(f: LiveFlight): string {
+  if (f.phase) return f.phase;
   if (f.gsKt < 40 && f.altFt < 1000) return f.progress < 0.5 ? 'Preflight / taxi' : 'Arrived';
   if (f.altFt >= f.cruiseAltFt - 1000) return 'Cruising';
   return f.progress < 0.5 ? 'Climbing' : 'Descending';
@@ -20,8 +21,8 @@ export function liveValues(f: LiveFlight): Record<string, string> {
     remaining: `${Math.round(f.remainingNm).toLocaleString('en-US')} nm`,
     pct: `${Math.round(f.progress * 100)}%`,
     bar: `${(f.progress * 100).toFixed(1)}%`,
-    eta: timeHtml(f.eta),
-    etd: timeHtml(f.departedAt),
+    eta: f.eta ? timeHtml(f.eta) : '—',
+    etd: f.departedAt ? timeHtml(f.departedAt) : '—',
   };
 }
 

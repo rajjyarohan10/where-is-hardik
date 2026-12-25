@@ -18,6 +18,17 @@ export function bearingDeg(a: LatLon, b: LatLon): number {
   return (deg(Math.atan2(y, x)) + 360) % 360;
 }
 
+/** Where you end up after travelling distNm from a along a constant true bearing on a great circle. */
+export function destination(a: LatLon, bearing: number, distNm: number): LatLon {
+  const d = distNm / R_NM;
+  const b = rad(bearing);
+  const p1 = rad(a[0]);
+  const l1 = rad(a[1]);
+  const p2 = Math.asin(Math.sin(p1) * Math.cos(d) + Math.cos(p1) * Math.sin(d) * Math.cos(b));
+  const l2 = l1 + Math.atan2(Math.sin(b) * Math.sin(d) * Math.cos(p1), Math.cos(d) - Math.sin(p1) * Math.sin(p2));
+  return [deg(p2), ((deg(l2) + 540) % 360) - 180];
+}
+
 /** Point a fraction f (0..1) of the way along the great circle from a to b. */
 export function intermediate(a: LatLon, b: LatLon, f: number): LatLon {
   const d = distanceNm(a, b) / R_NM;

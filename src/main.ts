@@ -2,13 +2,14 @@ import * as L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import './style.css';
 import { cityOf, codeOf, getAirport } from './airports';
-import { CONFIG } from './config';
+import { CONFIG, LIVE_SOURCE } from './config';
 import { demoFlight } from './demo';
 import { bearingDeg, distanceNm, greatCircle, type LatLon } from './geo';
 import { startGlobe } from './globe';
 import { PLANE_PATH } from './planeShape';
 import { TrafficLayer } from './traffic';
 import type { FlightsFile, LiveFlight } from './types';
+import { LiveStore, fetchRelay } from './relay';
 import { fetchPlanes } from './vatsim';
 import { liveCardHtml, liveValues, offlineCardHtml, restingCardHtml } from './views';
 
@@ -24,6 +25,10 @@ let cardKey = '';
 let revealed = false;
 let selectedPast: number | null = null;
 let flightsData: FlightsFile | null = null;
+let staticFlights: FlightsFile = { updated: null, flights: [] };
+let flightsKey = '';
+const relayMode = LIVE_SOURCE === 'relay';
+const store = new LiveStore();
 let demoMode: 'flying' | 'resting' = new URLSearchParams(location.search).get('demo') === 'resting' ? 'resting' : 'flying';
 
 // ---------- map ----------
@@ -217,7 +222,7 @@ function setMode(next: Mode, f: LiveFlight | null): boolean {
 function tick(): void {
   let f: LiveFlight | null = null;
   try {
-    f = demoMode === 'flying' ? demoFlight() : null;
+    f = relayMode ? store.current() : demoMode === 'flying' ? demoFlight() : null;
   } catch {
     if (setMode('offline', null) && revealed) viewForCurrent(true);
     return;
@@ -250,7 +255,49 @@ trafficBtn.addEventListener('click', () => {
   traffic.setEnabled(trafficOn);
   paintTrafficBtn();
 });
-document.addEventListener('visibilitychange', () => void pollTraffic());
+document.addEventListener('visibilitychange', () => {
+  void pollTraffic();
+  void pollRelay();
+});
+
+// ---------- live data from the relay ----------
+let lastRelayAttempt = 0;
+async function pollRelay(): Promise<void> {
+  if (!relayMode || document.hidden) return;
+  const now = Date.now();
+  // oneworld virtual allows one request a minute. The relay enforces it too; this keeps us polite.
+  if (now - lastRelayAttempt < CONFIG.livePollMs - 1000) return;
+  lastRelayAttempt = now;
+  try {
+    store.ingest(await fetchRelay());
+    rebuildFlights();
+  } catch {
+    // keep showing the last good data; store.current() raises once it is too old
+  }
+}
+
+/** Recent flights: the relay's log first, topped up with the hand-entered ones. */
+function rebuildFlights(): void {
+  if (!relayMode) {
+    flightsData = staticFlights;
+  } else {
+    const logged = store.history;
+    const seen = new Set(logged.map((f) => f.callsign));
+    const filler = staticFlights.flights.filter((f) => !seen.has(f.callsign)).slice(0, Math.max(0, 3 - logged.length));
+    flightsData = {
+      updated: new Date().toISOString().slice(0, 10),
+      note: filler.length ? 'Older flights were entered by hand.' : undefined,
+      flights: [...logged, ...filler],
+    };
+  }
+  const key = JSON.stringify(flightsData);
+  if (key === flightsKey) return;
+  flightsKey = key;
+  if (mode === 'resting') {
+    renderResting();
+    drawRestPin();
+  }
+}
 
 // ---------- events ----------
 card.addEventListener('click', (e) => {
@@ -267,7 +314,7 @@ card.addEventListener('click', (e) => {
 });
 
 const demoBar = $('demo');
-if (CONFIG.liveSource === 'demo') {
+if (!relayMode) {
   demoBar.hidden = false;
   const buttons = demoBar.querySelectorAll<HTMLButtonElement>('[data-demo]');
   const paint = () => buttons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.demo === demoMode)));
@@ -287,14 +334,11 @@ async function loadFlights(): Promise<void> {
   try {
     const res = await fetch(`${import.meta.env.BASE_URL}flights.json`, { cache: 'no-cache' });
     if (!res.ok) throw new Error(String(res.status));
-    flightsData = (await res.json()) as FlightsFile;
+    staticFlights = (await res.json()) as FlightsFile;
   } catch {
-    flightsData = { updated: null, note: "Couldn't load recent flights.", flights: [] };
+    staticFlights = { updated: null, note: "Couldn't load recent flights.", flights: [] };
   }
-  if (mode === 'resting') {
-    renderResting();
-    drawRestPin();
-  }
+  rebuildFlights();
 }
 
 async function boot(): Promise<void> {
@@ -303,7 +347,7 @@ async function boot(): Promise<void> {
   const b = ll('KMIA')!;
   const stopGlobe = startGlobe($<HTMLCanvasElement>('globe'), a, b, [codeOf('OTHH'), codeOf('KMIA')]);
 
-  const data = Promise.allSettled([loadFlights(), pollTraffic()]);
+  const data = Promise.allSettled([loadFlights(), pollTraffic(), pollRelay()]);
   await Promise.race([Promise.all([sleep(CONFIG.loaderMinMs), data]), sleep(CONFIG.loaderMaxMs)]);
 
   tick();
@@ -318,6 +362,7 @@ async function boot(): Promise<void> {
 
   setInterval(tick, 1000);
   setInterval(() => void pollTraffic(), CONFIG.trafficPollMs);
+  setInterval(() => void pollRelay(), CONFIG.livePollMs);
 }
 
 void boot();

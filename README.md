@@ -18,19 +18,51 @@ npm run dev        # http://localhost:5173
 npm run build      # outputs dist/, ready for GitHub Pages
 ```
 
-## Demo data (important)
+## How live data works
 
-Hardik flies on oneworld virtual, not VATSIM, so his live position has no real source yet.
-Until that's sorted, the site shows a **clearly labelled demo flight** (QTR556 DOH to BOM, sped up 20x).
-Use the DEMO DATA pill (or `?demo=resting`) to switch between flying and resting.
+```
+browser (GitHub Pages) --every 60s--> relay Worker (Cloudflare, free) --at most 1/75s--> oneworld virtual
+```
 
-His "recent flights" come from `public/flights.json`, hand-entered from his oneworld profile. Edit it freely.
+oneworld virtual asked for **no more than one request a minute**, and their live feed is a stream the browser
+can't read directly (no CORS). So `worker/` is a tiny Cloudflare Worker that:
 
-To go real:
+- reads their stream once (at most every 75 seconds, however many people visit), keeps only Hardik's flight, and closes it;
+- logs his flights as they start and finish (a cron checks every 5 minutes even when nobody has the site open), so "last 3 flights" is real;
+- answers `GET /live` with his flight and history. It never exposes his name, passengers or anyone else's flights.
 
-1. Get oneworld virtual's permission and endpoint for his live data (their `robots.txt` asks bots to avoid `/pilots/` and `/flights/`).
-2. Add a source next to `src/demo.ts` that returns a `LiveFlight` (see `src/types.ts`) and select it in `src/config.ts`. Remove the `demo` bar once real.
-3. Replace `public/flights.json` with a daily scheduled job that writes the same shape.
+Between updates the site estimates the plane's position from its heading and ground speed, and eases into each
+real position when it arrives. If data is more than 5 minutes old it says "Can't reach live data" instead of guessing.
+
+### Deploy the relay (one time)
+
+You need a free Cloudflare account. No credit card required.
+
+```bash
+cd worker
+npm install
+npx wrangler login       # opens a browser
+npm run deploy           # prints https://where-is-hardik-relay.<you>.workers.dev
+```
+
+Then put that URL in `.env.production` at the repo root, commit, and push:
+
+```
+VITE_RELAY_URL=https://where-is-hardik-relay.<you>.workers.dev
+```
+
+Without `VITE_RELAY_URL` the site runs in **demo mode** with a clearly labelled pretend flight
+(use the DEMO DATA pill, or `?demo=resting`).
+
+`public/flights.json` is only a fallback: it tops up the recent-flights list until the relay has logged three real ones.
+Settings (pilot ID, allowed websites) are in `worker/wrangler.toml`.
+
+### Tests
+
+```bash
+cd worker && npm test    # stream parser + flight log
+npm run typecheck
+```
 
 ## Deploying to GitHub Pages
 

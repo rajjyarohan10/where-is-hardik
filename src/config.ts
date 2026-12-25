@@ -1,6 +1,11 @@
 export const CONFIG = {
-  /** Where Hardik's live flight comes from. Only 'demo' exists so far. */
-  liveSource: 'demo' as 'demo',
+  /**
+   * URL of the relay Worker (see worker/). Set VITE_RELAY_URL in .env.production.
+   * Empty means demo mode with a pretend flight.
+   */
+  relayUrl: ((import.meta.env.VITE_RELAY_URL as string | undefined) ?? '').replace(/\/+$/, ''),
+  /** oneworld virtual asked for at most one request a minute. */
+  livePollMs: 60_000,
   vatsimUrl: 'https://data.vatsim.net/v3/vatsim-data.json',
   /** Other-traffic refresh. The feed itself only changes every ~15s. */
   trafficPollMs: 30_000,
@@ -14,3 +19,5 @@ export const CONFIG = {
   loaderMinMs: 2400,
   loaderMaxMs: 7000,
 };
+
+export const LIVE_SOURCE: 'relay' | 'demo' = CONFIG.relayUrl ? 'relay' : 'demo';

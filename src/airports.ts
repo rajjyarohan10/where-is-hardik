@@ -20,6 +20,12 @@ const list: Airport[] = [
 
 const byIcao = new Map(list.map((a) => [a.icao, a]));
 
+/** Add an airport learned at runtime (e.g. from the live feed). Bundled airports win. */
+export function registerAirport(a: Airport): void {
+  if (byIcao.has(a.icao) || !Number.isFinite(a.lat) || !Number.isFinite(a.lon)) return;
+  byIcao.set(a.icao, a);
+}
+
 /** Unknown airports return undefined: callers must cope (no route line, ICAO shown). */
 export function getAirport(icao: string): Airport | undefined {
   return byIcao.get(icao);

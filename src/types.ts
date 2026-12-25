@@ -10,8 +10,11 @@ export interface LiveFlight {
   gsKt: number;
   hdg: number;
   cruiseAltFt: number;
-  departedAt: Date;
-  eta: Date;
+  /** null when the source doesn't say */
+  departedAt: Date | null;
+  eta: Date | null;
+  /** human label from the source, e.g. "Cruising" */
+  phase?: string;
   /** 0..1 share of the great-circle route covered */
   progress: number;
   remainingNm: number;

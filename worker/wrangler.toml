@@ -1,0 +1,22 @@
+name = "where-is-hardik-relay"
+main = "src/index.ts"
+compatibility_date = "2025-09-01"
+
+[vars]
+# Hardik's public pilot ID (the last part of his oneworld virtual profile URL)
+PILOT_ID = "01efyh0dm8rtq6wjt3y88hgx3m"
+# Sites allowed to read the relay from a browser (comma separated)
+ALLOWED_ORIGINS = "https://rajjyarohan10.github.io,http://localhost:5173,http://localhost:4173"
+ONEWORLD_STREAM = "https://acars.oneworldvirtual.org/es/v1/live_flights"
+
+[[durable_objects.bindings]]
+name = "RELAY"
+class_name = "Relay"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["Relay"]
+
+[triggers]
+# Records finished flights even when nobody has the site open.
+crons = ["*/5 * * * *"]
